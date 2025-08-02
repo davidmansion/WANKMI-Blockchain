@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WANKMI - Next Generation Blockchain</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.9.0/dist/web3.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0b0d;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0b0d 0%, #1a1b3a 100%);
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Glow Effects */
+        .glow {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .glow:hover {
+            box-shadow: 0 0 50px rgba(139, 92, 246, 0.8);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: rgba(10, 11, 13, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 15px 50px;
+            background: rgba(10, 11, 13, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #a1a1aa;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: #8b5cf6;
+        }
+
+        .connect-btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .connect-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 50px;
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 24px;
+            color: #a1a1aa;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid #8b5cf6;
+            border-radius: 30px;
+            color: #8b5cf6;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 100px 50px;
+            background: rgba(26, 27, 58, 0.3);
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 18px;
+            color: #a1a1aa;
+        }
+
+        /* Block Explorer Section */
+        .explorer {
+            padding: 50px;
+            min-height: 100vh;
+            padding-top: 120px;
+        }
+
+        .explorer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .explorer h2 {
+            font-size: 48px;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #6b7280;
+        }
+
+        .search-btn {
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Tables */
+        .data-table {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: #a1a1aa;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .hash {
+            color: #8b5cf6;
+            font-family: monospace;
+            cursor: pointer;
+        }
+
+        .hash:hover {
+            text-decoration: underline;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: #8b5cf6;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 48px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .explorer {
+                padding: 20px;
+            }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 50px;
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features h2 {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #8b5cf6;
+        }
+
+        .feature-desc {
+            color: #a1a1aa;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mock blockchain data (replace with real Web3 connection)
+        const mockBlocks = [
+            { number: 12345, hash: '0x7d8a9c...', transactions: 142, timestamp: Date.now() - 5000, miner: '0x742d35...', reward: '2.0' },
+            { number: 12344, hash: '0x8e9b0d...', transactions: 98, timestamp: Date.now() - 10000, miner: '0x9f3e2a...', reward: '2.0' },
+            { number: 12343, hash: '0x2f3c1a...', transactions: 156, timestamp: Date.now() - 15000, miner: '0x1a2b3c...', reward: '2.0' },
+            { number: 12342, hash: '0x4e5d6f...', transactions: 121, timestamp: Date.now() - 20000, miner: '0x742d35...', reward: '2.0' },
+            { number: 12341, hash: '0x9a8b7c...', transactions: 89, timestamp: Date.now() - 25000, miner: '0x3d4e5f...', reward: '2.0' },
+        ];
+
+        const mockTransactions = [
+            { hash: '0xabc123...', from: '0x123abc...', to: '0xdef456...', value: '125.5', gas: '21000', status: 'Success' },
+            { hash: '0xdef456...', from: '0x456def...', to: '0x789ghi...', value: '50.0', gas: '45000', status: 'Success' },
+            { hash: '0xghi789...', from: '0x789ghi...', to: '0xabc123...', value: '1000.25', gas: '65000', status: 'Success' },
+            { hash: '0xjkl012...', from: '0x012jkl...', to: '0x345mno...', value: '0.75', gas: '21000', status: 'Pending' },
+            { hash: '0xmno345...', from: '0x345mno...', to: '0x678pqr...', value: '500.0', gas: '150000', status: 'Success' },
+        ];
+
+        function App() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [connected, setConnected] = useState(false);
+            const [account, setAccount] = useState('');
+            const [blocks, setBlocks] = useState(mockBlocks);
+            const [transactions, setTransactions] = useState(mockTransactions);
+            const [stats, setStats] = useState({
+                blockHeight: 12345,
+                totalTransactions: 1234567,
+                activeValidators: 42,
+                marketCap: 156789000
+            });
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 50);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            // Simulate real-time updates
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setStats(prev => ({
+                        ...prev,
+                        blockHeight: prev.blockHeight + 1,
+                        totalTransactions: prev.totalTransactions + Math.floor(Math.random() * 10)
+                    }));
+                }, 5000);
+                return () => clearInterval(interval);
+            }, []);
+
+            const connectWallet = async () => {
+                if (typeof window.ethereum !== 'undefined') {
+                    try {
+                        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                        setAccount(accounts[0]);
+                        setConnected(true);
+                    } catch (error) {
+                        console.error('Failed to connect wallet:', error);
+                    }
+                } else {
+                    alert('Please install MetaMask!');
+                }
+            };
+
+            const formatNumber = (num) => {
+                return new Intl.NumberFormat().format(num);
+            };
+
+            const formatAddress = (address) => {
+                return address.substring(0, 6) + '...' + address.substring(address.length - 4);
+            };
+
+            const HomePage = () => (
+                <>
+                    <section className="hero">
+                        <div className="hero-content">
+                            <h1>WANKMI Blockchain</h1>
+                            <p>Ultra-fast, secure, and scalable blockchain infrastructure for the next generation of decentralized applications</p>
+                            <div className="hero-buttons">
+                                <button className="btn-primary" onClick={() => setCurrentPage('explorer')}>
+                                    Explore Blocks
+                                </button>
+                                <a href="#features" className="btn-secondary">
+                                    Learn More
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="stats">
+                        <div className="stats-container">
+                            <div className="stat-card">
+                                <div className="stat-number">{formatNumber(stats.blockHeight)}</div>
+                                <div className="stat-label">Block Height</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">{formatNumber(stats.totalTransactions)}</div>
+                                <div className="stat-label">Total Transactions</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">{stats.activeValidators}</div>
+                                <div className="stat-label">Active Validators</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">${formatNumber(stats.marketCap)}</div>
+                                <div className="stat-label">Market Cap</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="features" className="features">
+                        <div className="features-container">
+                            <h2>Why Choose WANKMI?</h2>
+                            <div className="features-grid">
+                                <div className="feature-card">
+                                    <div className="feature-icon">⚡</div>
+                                    <h3 className="feature-title">Lightning Fast</h3>
+                                    <p className="feature-desc">3-second block times with instant finality. Process thousands of transactions per second.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon">🔒</div>
+                                    <h3 className="feature-title">Secure & Decentralized</h3>
+                                    <p className="feature-desc">Proof of Authority consensus with distributed validators across the globe.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon">💰</div>
+                                    <h3 className="feature-title">Low Fees</h3>
+                                    <p className="feature-desc">Transaction fees under $0.01. Built for mass adoption and everyday use.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon">🔧</div>
+                                    <h3 className="feature-title">EVM Compatible</h3>
+                                    <p className="feature-desc">Deploy existing Ethereum smart contracts with zero modifications.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon">🌍</div>
+                                    <h3 className="feature-title">Global Network</h3>
+                                    <p className="feature-desc">Nodes distributed across 5 continents for maximum reliability.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon">🚀</div>
+                                    <h3 className="feature-title">Developer Friendly</h3>
+                                    <p className="feature-desc">Comprehensive tools, SDKs, and documentation for builders.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </>
+            );
+
+            const ExplorerPage = () => (
+                <section className="explorer">
+                    <div className="explorer-container">
+                        <h2>Block Explorer</h2>
+                        
+                        <div className="search-bar">
+                            <input 
+                                type="text" 
+                                className="search-input" 
+                                placeholder="Search by block number, transaction hash, or address..."
+                            />
+                            <button className="search-btn">Search</button>
+                        </div>
+
+                        <div className="data-table">
+                            <div className="table-header">Latest Blocks</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Block</th>
+                                        <th>Hash</th>
+                                        <th>Transactions</th>
+                                        <th>Miner</th>
+                                        <th>Reward</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {blocks.map(block => (
+                                        <tr key={block.number}>
+                                            <td>#{block.number}</td>
+                                            <td className="hash">{block.hash}</td>
+                                            <td>{block.transactions}</td>
+                                            <td className="hash">{block.miner}</td>
+                                            <td>{block.reward} WANK</td>
+                                            <td>{Math.floor((Date.now() - block.timestamp) / 1000)}s ago</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="data-table">
+                            <div className="table-header">Recent Transactions</div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Transaction Hash</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Value</th>
+                                        <th>Gas</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {transactions.map(tx => (
+                                        <tr key={tx.hash}>
+                                            <td className="hash">{tx.hash}</td>
+                                            <td className="hash">{tx.from}</td>
+                                            <td className="hash">{tx.to}</td>
+                                            <td>{tx.value} WANK</td>
+                                            <td>{tx.gas}</td>
+                                            <td style={{color: tx.status === 'Success' ? '#10b981' : '#f59e0b'}}>
+                                                {tx.status}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            );
+
+            return (
+                <>
+                    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+                        <div className="nav-container">
+                            <div className="logo" onClick={() => setCurrentPage('home')}>WANKMI</div>
+                            <div className="nav-links">
+                                <a className="nav-link" onClick={() => setCurrentPage('home')}>Home</a>
+                                <a className="nav-link" onClick={() => setCurrentPage('explorer')}>Explorer</a>
+                                <a className="nav-link" href="#features">Features</a>
+                                <a className="nav-link" href="https://docs.wankmi.network" target="_blank">Docs</a>
+                                <button className="connect-btn" onClick={connectWallet}>
+                                    {connected ? formatAddress(account) : 'Connect Wallet'}
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {currentPage === 'home' ? <HomePage /> : <ExplorerPage />}
+                </>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
